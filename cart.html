@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cart - Bags & Toys Store</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="container">
+        <button class="back-btn" onclick="history.back()">← Back</button>
+        <div id="user-info"></div>
+        <h1 class="logo">Bags & Toys</h1>
+        <nav>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="bags.html">Bags</a></li>
+            <li><a href="toys.html">Toys</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="contact.html">Contact</a></li>
+            <li><a href="login.html">Login</a></li>
+            <li><a href="cart.html" id="cart-link">Cart (0)</a></li>
+            <li><a href="track.html">Track Order</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="cart">
+        <div class="container">
+          <h2>Your Cart</h2>
+          <div id="cart-items"></div>
+          <div class="checkout-form">
+            <h3>Customer Details</h3>
+            <form id="checkout-form">
+              <label for="name">Name:</label>
+              <input type="text" id="name" name="name" required />
+
+              <label for="email">Email:</label>
+              <input type="email" id="email" name="email" required />
+
+              <label for="address">Address:</label>
+              <textarea id="address" name="address" required></textarea>
+
+              <label for="phone">Phone:</label>
+              <input type="tel" id="phone" name="phone" required />
+
+              <h3>Payment Method</h3>
+              <label>
+                <input type="radio" name="payment" value="cod" required /> Cash
+                on Delivery (COD)
+              </label>
+              <label>
+                <input type="radio" name="payment" value="online" /> Online
+                Payment
+              </label>
+
+              <button type="submit" class="btn">Place Order</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container">
+        <p>&copy; 2023 Bags & Toys Store. All rights reserved.</p>
+      </div>
+    </footer>
+
+    <script src="js/script.js"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        displayCart();
+        document
+          .getElementById("checkout-form")
+          .addEventListener("submit", async function (e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            const cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+            // Validate cart is not empty
+            if (cart.length === 0) {
+              alert("Your cart is empty!");
+              return;
+            }
+
+            // Validate form fields
+            const name = formData.get("name").trim();
+            const email = formData.get("email").trim();
+            const address = formData.get("address").trim();
+            const phone = formData.get("phone").trim();
+            const payment = formData.get("payment");
+
+            if (!name || !email || !address || !phone || !payment) {
+              alert("Please fill in all required fields!");
+              return;
+            }
+
+            // Validate email format
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+              alert("Please enter a valid email address!");
+              return;
+            }
+
+            const orderId =
+              "ORD" + Date.now() + Math.floor(Math.random() * 1000);
+            let total = 0;
+            let itemsText = cart
+              .map((item) => {
+                const price = parseFloat(item.price.replace("$", ""));
+                total += price;
+                return item.name + " - $" + price.toFixed(2);
+              })
+              .join("\n");
+            let orderDetails =
+              "Order ID: " +
+              orderId +
+              "\n\nItems:\n" +
+              itemsText +
+              "\n\nTotal: $" +
+              total.toFixed(2) +
+              "\n\nCustomer Info:\n";
+            for (let [key, value] of formData.entries()) {
+              orderDetails += key + ": " + value + "\n";
+            }
+
+            const paymentMethod =
+              formData.get("payment") === "cod"
+                ? "Cash on Delivery"
+                : "Online Payment";
+
+            // Check if user is logged in
+            const userType = localStorage.getItem("userType");
+            if (!userType || userType !== "customer") {
+              alert("Please login first to place an order!");
+              window.location.href = "login.html";
+              return;
+            }
+
+            // Save order to localStorage
+            const orders = JSON.parse(localStorage.getItem("orders")) || [];
+            const userEmail = localStorage.getItem("userEmail");
+
+            const newOrder = {
+              id: orderId,
+              customer_email: userEmail,
+              details: orderDetails,
+              total: total,
+              payment_method: paymentMethod,
+              status: "pending",
+              timestamp: new Date().toISOString(),
+            };
+
+            orders.push(newOrder);
+            localStorage.setItem("orders", JSON.stringify(orders));
+
+            // Update new orders count for admin
+            const newOrdersCount =
+              parseInt(localStorage.getItem("newOrders")) || 0;
+            localStorage.setItem("newOrders", newOrdersCount + 1);
+
+            // Clear cart first
+            localStorage.removeItem("cart");
+
+            // Show success message with WhatsApp option
+            const whatsappMessage = `New Order Received!\nOrder ID: ${orderId}\nCustomer: ${formData.get(
+              "name"
+            )} (${formData.get("email")})`;
+            const whatsappLink = `https://wa.me/7276193438?text=${encodeURIComponent(
+              whatsappMessage
+            )}`;
+
+            // Create a custom confirmation dialog
+            const confirmed = confirm(
+              `Order placed successfully!\n\nOrder ID: ${orderId}\n\nClick OK to contact us on WhatsApp for order confirmation, or Cancel to go to your dashboard.`
+            );
+
+            if (confirmed) {
+              window.open(whatsappLink, "_blank");
+            }
+
+            // Redirect to user dashboard
+            window.location.href = "user.html";
+          });
+      });
+
+      function displayCart() {
+        let cart = JSON.parse(localStorage.getItem("cart")) || [];
+        const cartItemsDiv = document.getElementById("cart-items");
+
+        // Convert old string cart to objects
+        cart = cart.map((item) => {
+          if (typeof item === "string") {
+            const products = JSON.parse(localStorage.getItem("products")) || [];
+            const product = products.find((p) => p.name === item);
+            return product
+              ? {
+                  name: product.name,
+                  price: product.price,
+                  image: product.images[0],
+                }
+              : { name: item, price: "$0.00", image: "" };
+          }
+          return item;
+        });
+        localStorage.setItem("cart", JSON.stringify(cart));
+        if (cart.length === 0) {
+          cartItemsDiv.innerHTML = "<p>Your cart is empty.</p>";
+          return;
+        }
+        let html = "<ul>";
+        let total = 0;
+        cart.forEach((item, index) => {
+          html +=
+            "<li><img src='" +
+            item.image +
+            "' alt='" +
+            item.name +
+            "' style='width:50px; height:50px; margin-right:10px;'>" +
+            item.name +
+            " - " +
+            item.price +
+            " <button class='delete-item' data-index='" +
+            index +
+            "'>Delete</button></li>";
+          total += parseFloat(item.price.replace("$", ""));
+        });
+        html += "</ul>";
+        html += "<p><strong>Total: $" + total.toFixed(2) + "</strong></p>";
+        cartItemsDiv.innerHTML = html;
+
+        // Attach delete listeners
+        document.querySelectorAll(".delete-item").forEach((btn) => {
+          btn.addEventListener("click", function () {
+            const index = this.getAttribute("data-index");
+            cart.splice(index, 1);
+            localStorage.setItem("cart", JSON.stringify(cart));
+            displayCart();
+            updateCartCount();
+          });
+        });
+      }
+    </script>
+  </body>
+</html>

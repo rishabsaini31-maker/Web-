@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Order Management - Bags & Toys Store</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="container">
+        <button class="back-btn" onclick="window.location.href='admin.html'">← Back to Dashboard</button>
+        <h1 class="logo">Bags & Toys - Order Management</h1>
+        <nav>
+          <ul>
+            <li><a href="#" id="logout-link">Logout</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="admin-section">
+        <div class="container">
+          <h2>Order Management</h2>
+
+          <div class="order-management-container">
+            <div class="filter-section" style="margin-bottom: 20px; padding: 15px; border: 1px solid #ddd; border-radius: 5px;">
+              <h4>Filter Orders:</h4>
+              <select id="status-filter" style="padding: 8px; margin-right: 15px; border: 1px solid #ddd; border-radius: 3px;">
+                <option value="all">All Orders</option>
+                <option value="pending">Pending</option>
+                <option value="delivered">Delivered</option>
+                <option value="return_requested">Return Requested</option>
+                <option value="cancelled">Cancelled</option>
+                <option value="returned">Returned</option>
+              </select>
+              <button id="refresh-orders-btn" class="btn" style="padding: 8px 15px;">Refresh</button>
+            </div>
+
+            <div id="order-management-list">
+              <!-- Orders will be loaded here -->
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container">
+        <p>&copy; 2023 Bags & Toys Store. All rights reserved.</p>
+      </div>
+    </footer>
+
+    <script>
+      // Check if admin is logged in
+      if (localStorage.getItem("userType") !== "admin") {
+        window.location.href = "login.html";
+      }
+
+      // Load orders and display them
+      document.addEventListener("DOMContentLoaded", function() {
+        displayOrderManagement();
+
+        // Filter functionality
+        document.getElementById("status-filter").addEventListener("change", function() {
+          displayOrderManagement();
+        });
+
+        document.getElementById("refresh-orders-btn").addEventListener("click", function() {
+          displayOrderManagement();
+        });
+      });
+
+      function displayOrderManagement() {
+        const orders = JSON.parse(localStorage.getItem("orders")) || [];
+        const managementDiv = document.getElementById("order-management-list");
+        const filterValue = document.getElementById("status-filter").value;
+
+        if (!managementDiv) return;
+
+        if (orders.length === 0) {
+          managementDiv.innerHTML = "<p style='text-align: center; padding: 40px; color: #666;'>No orders found.</p>";
+          return;
+        }
+
+        let filteredOrders = orders;
+        if (filterValue !== 'all') {
+          filteredOrders = orders.filter(order => (order.status || 'pending') === filterValue);
+        }
+
+        if (filteredOrders.length === 0) {
+          managementDiv.innerHTML = `<p style='text-align: center; padding: 40px; color: #666;'>No ${filterValue} orders found.</p>`;
+          return;
+        }
+
+        let html = "";
+        filteredOrders.forEach((order) => {
+          const status = order.status || 'pending';
+          const statusClass = status === 'delivered' ? 'status-delivered' :
+                             status === 'cancelled' ? 'status-cancelled' :
+                             status === 'returned' ? 'status-returned' :
+                             status === 'return_requested' ? 'status-return-requested' : 'status-pending';
+
+          html += `<div class="order-item" style="border: 1px solid #ddd; padding: 20px; margin-bottom: 15px; border-radius: 8px; background: #fafafa;">`;
+          html += `<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">`;
+          html += `<h3 style="margin: 0; color: #333;">Order ID: ${order.id}</h3>`;
+          html += `<span class="status-badge ${statusClass}" style="padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; text-transform: uppercase;">${status.replace('_', ' ')}</span>`;
+          html += `</div>`;
+
+          html += `<div style="margin-bottom: 10px;">`;
+          html += `<strong>Customer:</strong> ${order.customer_email}<br>`;
+          html += `<strong>Order Date:</strong> ${new Date(order.timestamp).toLocaleString()}<br>`;
+          html += `</div>`;
+
+          html += `<div style="background: white; padding: 10px; border-radius: 5px; margin-bottom: 15px;">`;
+          html += `<strong>Order Details:</strong><br>`;
+          html += `${order.details.replace(/\n/g, "<br>")}`;
+          html += `</div>`;
+
+          // Status-specific information and actions
+          if (status === 'pending') {
+            html += `<div style="background: #fff3cd; padding: 10px; border-radius: 5px; margin-bottom: 15px; border-left: 4px solid #ffc107;">`;
+            html += `<strong>Status:</strong> Order is pending delivery.`;
+            html += `</div>`;
+
+            html += `<div class="order-actions" style="display: flex; gap: 10px;">`;
+            html += `<button class="deliver-order-btn btn" data-order-id="${order.id}" style="background: #28a745; color: white;">Mark as Delivered</button>`;
+            html += `<button class="cancel-order-btn btn" data-order-id="${order.id}" style="background: #dc3545; color: white;">Cancel Order</button>`;
+            html += `</div>`;
+          } else if (status === 'delivered') {
+            html += `<div style="background: #d4edda; padding: 10px; border-radius: 5px; margin-bottom: 15px; border-left: 4px solid #28a745;">`;
+            html += `<strong>Delivered:</strong> ${new Date(order.delivered_time).toLocaleString()}`;
+            html += `</div>`;
+
+            html += `<div class="order-actions" style="display: flex; gap: 10px;">`;
+            html += `<button class="return-order-btn btn" data-order-id="${order.id}" style="background: #ffc107; color: black;">Mark as Returned</button>`;
+            html += `</div>`;
+          } else if (status === 'return_requested') {
+            html += `<div style="background: #f8d7da; padding: 10px; border-radius: 5px; margin-bottom: 15px; border-left: 4px solid #dc3545;">`;
+            html += `<strong>Return Requested:</strong> ${new Date(order.return_request_time).toLocaleString()}<br>`;
+            html += `<strong>Reason:</strong> ${order.return_reason}`;
+            html += `</div>`;
+
+            html += `<div class="order-actions" style="display: flex; gap: 10px;">`;
+            html += `<button class="approve-return-btn btn" data-order-id="${order.id}" style="background: #28a745; color: white;">Approve Return</button>`;
+            html += `<button class="reject-return-btn btn" data-order-id="${order.id}" style="background: #dc3545; color: white;">Reject Return</button>`;
+            html += `</div>`;
+          } else if (status === 'returned') {
+            html += `<div style="background: #f8d7da; padding: 10px; border-radius: 5px; margin-bottom: 15px; border-left: 4px solid #dc3545;">`;
+            html += `<strong>Returned:</strong> ${new Date(order.returned_time).toLocaleString()}`;
+            if (order.return_reason) {
+              html += `<br><strong>Reason:</strong> ${order.return_reason}`;
+            }
+            html += `</div>`;
+          } else if (status === 'cancelled') {
+            html += `<div style="background: #e2e3e5; padding: 10px; border-radius: 5px; margin-bottom: 15px; border-left: 4px solid #6c757d;">`;
+            html += `<strong>Cancelled:</strong> ${new Date(order.cancelled_time || order.timestamp).toLocaleString()}`;
+            html += `</div>`;
+          }
+
+          html += `</div>`;
+        });
+
+        managementDiv.innerHTML = html;
+
+        // Add event listeners
+        document.querySelectorAll(".deliver-order-btn").forEach((btn) => {
+          btn.addEventListener("click", function () {
+            const orderId = this.getAttribute("data-order-id");
+            markOrderAsDelivered(orderId);
+          });
+        });
+
+        document.querySelectorAll(".cancel-order-btn").forEach((btn) => {
+          btn.addEventListener("click", function () {
+            const orderId = this.getAttribute("data-order-id");
+            markOrderAsCancelled(orderId);
+          });
+        });
+
+        document.querySelectorAll(".return-order-btn").forEach((btn) => {
+          btn.addEventListener("click", function () {
+            const orderId = this.getAttribute("data-order-id");
+            markOrderAsReturned(orderId);
+          });
+        });
+
+        document.querySelectorAll(".approve-return-btn").forEach((btn) => {
+          btn.addEventListener("click", function () {
+            const orderId = this.getAttribute("data-order-id");
+            approveReturn(orderId);
+          });
+        });
+
+        document.querySelectorAll(".reject-return-btn").forEach((btn) => {
+          btn.addEventListener("click", function () {
+            const orderId = this.getAttribute("data-order-id");
+            rejectReturn(orderId);
+          });
+        });
+      }
+
+      function markOrderAsDelivered(orderId) {
+        let orders = JSON.parse(localStorage.getItem("orders")) || [];
+        const orderIndex = orders.findIndex((order) => order.id == orderId);
+        if (orderIndex !== -1) {
+          orders[orderIndex].status = "delivered";
+          orders[orderIndex].delivered_time = new Date().toISOString();
+          localStorage.setItem("orders", JSON.stringify(orders));
+          displayOrderManagement();
+          alert("Order marked as delivered!");
+        }
+      }
+
+      function markOrderAsCancelled(orderId) {
+        if (confirm("Are you sure you want to cancel this order?")) {
+          let orders = JSON.parse(localStorage.getItem("orders")) || [];
+          const orderIndex = orders.findIndex((order) => order.id == orderId);
+          if (orderIndex !== -1) {
+            orders[orderIndex].status = 'cancelled';
+            orders[orderIndex].cancelled_time = new Date().toISOString();
+            localStorage.setItem("orders", JSON.stringify(orders));
+            displayOrderManagement();
+            alert("Order cancelled!");
+          }
+        }
+      }
+
+      function markOrderAsReturned(orderId) {
+        let orders = JSON.parse(localStorage.getItem("orders")) || [];
+        const orderIndex = orders.findIndex((order) => order.id == orderId);
+        if (orderIndex !== -1) {
+          orders[orderIndex].status = "returned";
+          orders[orderIndex].returned_time = new Date().toISOString();
+          localStorage.setItem("orders", JSON.stringify(orders));
+          displayOrderManagement();
+          alert("Order marked as returned!");
+        }
+      }
+
+      function approveReturn(orderId) {
+        if (confirm("Are you sure you want to approve this return request?")) {
+          let orders = JSON.parse(localStorage.getItem("orders")) || [];
+          const orderIndex = orders.findIndex((order) => order.id == orderId);
+          if (orderIndex !== -1) {
+            orders[orderIndex].status = "returned";
+            orders[orderIndex].returned_time = new Date().toISOString();
+            localStorage.setItem("orders", JSON.stringify(orders));
+            displayOrderManagement();
+            alert("Return approved successfully!");
+          }
+        }
+      }
+
+      function rejectReturn(orderId) {
+        if (confirm("Are you sure you want to reject this return request?")) {
+          let orders = JSON.parse(localStorage.getItem("orders")) || [];
+          const orderIndex = orders.findIndex((order) => order.id == orderId);
+          if (orderIndex !== -1) {
+            orders[orderIndex].status = "delivered"; // Reset to delivered status
+            delete orders[orderIndex].return_reason;
+            delete orders[orderIndex].return_request_time;
+            localStorage.setItem("orders", JSON.stringify(orders));
+            displayOrderManagement();
+            alert("Return request rejected!");
+          }
+        }
+      }
+    </script>
+    <script src="js/script.js"></script>
+  </body>
+</html>

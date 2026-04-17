@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bags & Toys Store</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <!-- Drawer Menu -->
+    <div id="drawer" class="drawer">
+      <div class="drawer-content">
+        <button class="close-drawer">&times;</button>
+        <ul>
+          <li><a href="#home">Home</a></li>
+          <li><a href="bags.html">Bags</a></li>
+          <li><a href="toys.html">Toys</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="login.html">Login</a></li>
+          <li><a href="cart.html" id="cart-link-drawer">Cart (0)</a></li>
+          <li><a href="track.html">Track Order</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <header>
+      <div class="container">
+        <div class="header-left">
+          <button class="hamburger" id="hamburger-btn">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+        </div>
+        <div class="header-center">
+          <h1 class="logo">Bags & Toys</h1>
+        </div>
+        <div class="header-right">
+          <div id="user-info"></div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section id="home" class="hero">
+        <div class="container">
+          <div class="hero-images">
+            <img
+              src="https://via.placeholder.com/100x100?text=Bag"
+              alt="Bag"
+              class="circle-img"
+            />
+            <img
+              src="https://www.google.com/url?sa=i&url=https%3A%2F%2Fpixabay.com%2Fphotos%2Fhot-wheels-car-toy-vehicle-8177051%2F&psig=AOvVaw3qIlqZ-i8x2ZCGG3vBfABK&ust=1759428494964000&source=images&cd=vfe&opi=89978449&ved=0CBUQjRxqFwoTCKjp4YbMg5ADFQAAAAAdAAAAABAE"
+              alt="Toy"
+              class="circle-img"
+            />
+            <img
+              src="https://via.placeholder.com/100x100?text=Bear"
+              alt="Bear"
+              class="circle-img"
+            />
+            <img
+              src="https://via.placeholder.com/100x100?text=Car"
+              alt="Car"
+              class="circle-img"
+            />
+            <img
+              src="https://via.placeholder.com/100x100?text=Doll"
+              alt="Doll"
+              class="circle-img"
+            />
+          </div>
+          <h2>Welcome to Bags & Toys Store</h2>
+          <p>Discover amazing bags and toys for all ages!</p>
+          <a href="bags.html" class="btn">Shop Now</a>
+        </div>
+      </section>
+
+      <section id="bags" class="products">
+        <div class="container">
+          <h2>Bags</h2>
+          <div class="product-grid">
+            <!-- Products loaded dynamically -->
+          </div>
+        </div>
+      </section>
+
+      <section id="toys" class="products">
+        <div class="container">
+          <h2>Toys</h2>
+          <div class="product-grid">
+            <!-- Products loaded dynamically -->
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container">
+        <p>&copy; 2023 Bags & Toys Store. All rights reserved.</p>
+      </div>
+    </footer>
+
+    <script>
+      // Load hero images
+      const hero = JSON.parse(localStorage.getItem("heroImages")) || {};
+      if (hero.bg) {
+        document.querySelector(
+          ".hero"
+        ).style.backgroundImage = `url(${hero.bg})`;
+      }
+      if (hero.img1) {
+        document.querySelectorAll(".circle-img")[0].src = hero.img1;
+      }
+      if (hero.img2) {
+        document.querySelectorAll(".circle-img")[1].src = hero.img2;
+      }
+      if (hero.img3) {
+        document.querySelectorAll(".circle-img")[2].src = hero.img3;
+      }
+      if (hero.img4) {
+        document.querySelectorAll(".circle-img")[3].src = hero.img4;
+      }
+      if (hero.img5) {
+        document.querySelectorAll(".circle-img")[4].src = hero.img5;
+      }
+    </script>
+    <script src="js/script.js"></script>
+  </body>
+</html>

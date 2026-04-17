@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Customer Dashboard - Bags & Toys Store</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="container">
+        <button class="back-btn" onclick="history.back()">← Back</button>
+        <div id="user-info"></div>
+        <h1 class="logo">Bags & Toys</h1>
+        <nav>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="bags.html">Bags</a></li>
+            <li><a href="toys.html">Toys</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="contact.html">Contact</a></li>
+            <li><a href="#" id="logout-link">Logout</a></li>
+            <li><a href="cart.html" id="cart-link">Cart (0)</a></li>
+            <li><a href="track.html">Track Order</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="user-dashboard">
+        <div class="container">
+          <h2>Customer Dashboard</h2>
+          <p>Welcome, Customer! Manage your account and orders here.</p>
+          <div class="dashboard-options">
+            <div class="option">
+              <h3>My Orders</h3>
+              <p>View your order history and track shipments.</p>
+              <button class="btn" id="view-user-orders-btn">View Orders</button>
+            </div>
+            <div class="option">
+              <h3>Profile</h3>
+              <p>Update your personal information.</p>
+              <button class="btn" id="edit-profile-btn">Edit Profile</button>
+            </div>
+            <div class="option">
+              <h3>Wishlist</h3>
+              <p>View and manage your saved items.</p>
+              <button class="btn" id="view-wishlist-btn">View Wishlist</button>
+            </div>
+            <div class="option">
+              <h3>Returned Orders</h3>
+              <p>View your returned orders history.</p>
+              <button class="btn" id="view-returned-orders-btn">View Returned Orders</button>
+            </div>
+          </div>
+          <div id="profile-section" style="display: none; margin-top: 50px">
+            <h3>Edit Profile</h3>
+            <form id="profile-form">
+              <label for="profile-name">Name:</label>
+              <input type="text" id="profile-name" name="name" required />
+
+              <label for="profile-email">Email:</label>
+              <input type="email" id="profile-email" name="email" required />
+
+              <label for="profile-address">Address:</label>
+              <textarea id="profile-address" name="address"></textarea>
+
+              <label for="profile-phone">Phone:</label>
+              <input type="tel" id="profile-phone" name="phone" />
+
+              <button type="submit" class="btn">Save Profile</button>
+            </form>
+          </div>
+          <div id="wishlist-section" style="display: none; margin-top: 50px">
+            <h3>My Wishlist</h3>
+            <div id="wishlist-items"></div>
+          </div>
+          <div id="user-orders-section" style="display: none; margin-top: 50px">
+            <h3>My Orders</h3>
+            <div id="user-orders-list"></div>
+          </div>
+          <div id="returned-orders-section" style="display: none; margin-top: 50px">
+            <h3>My Returned Orders</h3>
+            <div id="returned-orders-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container">
+        <p>&copy; 2023 Bags & Toys Store. All rights reserved.</p>
+      </div>
+    </footer>
+
+    <script>
+      if (localStorage.getItem("userType") !== "customer") {
+        window.location.href = "login.html";
+      }
+    </script>
+    <script src="js/script.js"></script>
+  </body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Returned Products - Bags & Toys Store</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="container">
+        <button class="back-btn" onclick="window.location.href='admin.html'">← Back to Dashboard</button>
+        <h1 class="logo">Bags & Toys - Returned Products</h1>
+        <nav>
+          <ul>
+            <li><a href="#" id="logout-link">Logout</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="admin-section">
+        <div class="container">
+          <h2>Returned Products</h2>
+          <p>View all products that have been returned by customers.</p>
+
+          <div class="returned-container">
+            <div class="stats-section" style="margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+              <button id="refresh-returned-btn" class="btn" style="padding: 8px 15px;">Refresh List</button>
+            </div>
+
+            <div id="returned-products-list">
+              <!-- Returned products will be loaded here -->
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container">
+        <p>&copy; 2023 Bags & Toys Store. All rights reserved.</p>
+      </div>
+    </footer>
+
+    <script>
+      // Check if admin is logged in
+      if (localStorage.getItem("userType") !== "admin") {
+        window.location.href = "login.html";
+      }
+
+      // Load returned products on page load
+      document.addEventListener("DOMContentLoaded", function() {
+        displayReturnedProducts();
+
+        document.getElementById("refresh-returned-btn").addEventListener("click", function() {
+          displayReturnedProducts();
+        });
+      });
+
+      function displayReturnedProducts() {
+        const orders = JSON.parse(localStorage.getItem("orders")) || [];
+        const returnedOrders = orders.filter(order => order.status === "returned");
+        const returnedDiv = document.getElementById("returned-products-list");
+
+        if (!returnedDiv) return;
+
+        if (returnedOrders.length === 0) {
+          returnedDiv.innerHTML = "<p style='text-align: center; padding: 40px; color: #666;'>No returned products found.</p>";
+          return;
+        }
+
+        let html = `<div style="margin-bottom: 20px; padding: 15px; background: #f8d7da; border: 1px solid #f5c6cb; border-radius: 5px;">`;
+        html += `<h3 style="margin-top: 0; color: #721c24;">🔄 Total Returned Orders: ${returnedOrders.length}</h3>`;
+        html += `</div>`;
+
+        returnedOrders.forEach((order) => {
+          html += `<div class="returned-item" style="border: 1px solid #ddd; padding: 20px; margin-bottom: 15px; border-radius: 8px; background: #fff5f5;">`;
+          html += `<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">`;
+          html += `<h3 style="margin: 0; color: #dc3545;">↩️ Order ID: ${order.id}</h3>`;
+          html += `<span style="background: #dc3545; color: white; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: bold;">RETURNED</span>`;
+          html += `</div>`;
+
+          html += `<div style="margin-bottom: 10px;">`;
+          html += `<strong>Customer:</strong> ${order.customer_email}<br>`;
+          html += `<strong>Original Order Date:</strong> ${new Date(order.timestamp).toLocaleString()}<br>`;
+          html += `<strong>Returned Date:</strong> ${new Date(order.returned_time).toLocaleString()}`;
+          html += `</div>`;
+
+          html += `<div style="background: white; padding: 15px; border-radius: 5px; margin-bottom: 15px; border-left: 4px solid #dc3545;">`;
+          html += `<strong>Order Details:</strong><br>`;
+          html += `${order.details.replace(/\n/g, "<br>")}`;
+          html += `</div>`;
+
+          if (order.return_reason) {
+            html += `<div style="background: #f8d7da; padding: 10px; border-radius: 5px; margin-bottom: 15px; border-left: 4px solid #dc3545;">`;
+            html += `<strong>Return Reason:</strong> ${order.return_reason}`;
+            html += `</div>`;
+          }
+
+          html += `</div>`;
+        });
+
+        returnedDiv.innerHTML = html;
+      }
+
+    </script>
+    <script src="js/script.js"></script>
+  </body>
+</html>

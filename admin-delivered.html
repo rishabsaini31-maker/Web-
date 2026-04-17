@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Delivered Products - Bags & Toys Store</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="container">
+        <button class="back-btn" onclick="window.location.href='admin.html'">← Back to Dashboard</button>
+        <h1 class="logo">Bags & Toys - Delivered Products</h1>
+        <nav>
+          <ul>
+            <li><a href="#" id="logout-link">Logout</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="admin-section">
+        <div class="container">
+          <h2>Delivered Products</h2>
+          <p>View all products that have been successfully delivered to customers.</p>
+
+          <div class="delivered-container">
+            <div class="stats-section" style="margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+              <button id="refresh-delivered-btn" class="btn" style="padding: 8px 15px;">Refresh List</button>
+            </div>
+
+            <div id="delivered-products-list">
+              <!-- Delivered products will be loaded here -->
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container">
+        <p>&copy; 2023 Bags & Toys Store. All rights reserved.</p>
+      </div>
+    </footer>
+
+    <script>
+      // Check if admin is logged in
+      if (localStorage.getItem("userType") !== "admin") {
+        window.location.href = "login.html";
+      }
+
+      // Load delivered products on page load
+      document.addEventListener("DOMContentLoaded", function() {
+        displayDeliveredProducts();
+
+        document.getElementById("refresh-delivered-btn").addEventListener("click", function() {
+          displayDeliveredProducts();
+        });
+      });
+
+      function displayDeliveredProducts() {
+        const orders = JSON.parse(localStorage.getItem("orders")) || [];
+        const deliveredOrders = orders.filter(order => order.status === "delivered");
+        const deliveredDiv = document.getElementById("delivered-products-list");
+
+        if (!deliveredDiv) return;
+
+        if (deliveredOrders.length === 0) {
+          deliveredDiv.innerHTML = "<p style='text-align: center; padding: 40px; color: #666;'>No delivered products found.</p>";
+          return;
+        }
+
+        let html = `<div style="margin-bottom: 20px; padding: 15px; background: #d4edda; border: 1px solid #c3e6cb; border-radius: 5px;">`;
+        html += `<h3 style="margin-top: 0; color: #155724;">📦 Total Delivered Orders: ${deliveredOrders.length}</h3>`;
+        html += `</div>`;
+
+        deliveredOrders.forEach((order) => {
+          html += `<div class="delivered-item" style="border: 1px solid #ddd; padding: 20px; margin-bottom: 15px; border-radius: 8px; background: #f8fff8;">`;
+          html += `<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">`;
+          html += `<h3 style="margin: 0; color: #28a745;">✅ Order ID: ${order.id}</h3>`;
+          html += `<span style="background: #28a745; color: white; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: bold;">DELIVERED</span>`;
+          html += `</div>`;
+
+          html += `<div style="margin-bottom: 10px;">`;
+          html += `<strong>Customer:</strong> ${order.customer_email}<br>`;
+          html += `<strong>Order Date:</strong> ${new Date(order.timestamp).toLocaleString()}<br>`;
+          html += `<strong>Delivered Date:</strong> ${new Date(order.delivered_time).toLocaleString()}`;
+          html += `</div>`;
+
+          html += `<div style="background: white; padding: 15px; border-radius: 5px; margin-bottom: 15px; border-left: 4px solid #28a745;">`;
+          html += `<strong>Order Details:</strong><br>`;
+          html += `${order.details.replace(/\n/g, "<br>")}`;
+          html += `</div>`;
+
+          html += `<div class="delivered-actions" style="display: flex; gap: 10px;">`;
+          html += `<button class="return-order-btn btn" data-order-id="${order.id}" style="background: #ffc107; color: black;">Mark as Returned</button>`;
+          html += `</div>`;
+
+          html += `</div>`;
+        });
+
+        deliveredDiv.innerHTML = html;
+
+        // Add event listeners
+        document.querySelectorAll(".return-order-btn").forEach((btn) => {
+          btn.addEventListener("click", function () {
+            const orderId = this.getAttribute("data-order-id");
+            markOrderAsReturned(orderId);
+          });
+        });
+      }
+
+      function markOrderAsReturned(orderId) {
+        let orders = JSON.parse(localStorage.getItem("orders")) || [];
+        const orderIndex = orders.findIndex((order) => order.id == orderId);
+        if (orderIndex !== -1) {
+          orders[orderIndex].status = "returned";
+          orders[orderIndex].returned_time = new Date().toISOString();
+          localStorage.setItem("orders", JSON.stringify(orders));
+          displayDeliveredProducts();
+          alert("Order marked as returned!");
+        }
+      }
+
+    </script>
+    <script src="js/script.js"></script>
+  </body>
+</html>
